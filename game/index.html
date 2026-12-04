@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KITEWAKE SALVAGE — 6 Sites · 1 Carrier · 720 Alloy · 6 Origins</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04070d; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  body { font-family: "Courier New", ui-monospace, monospace; color: #dfe9f2; }
+  .panel { background: rgba(4, 12, 20, 0.78); border: 1px solid #2a4a66; border-radius: 6px; padding: 10px 12px; }
+  .label { font-size: 11px; letter-spacing: 2px; color: #7fb4d8; }
+  #hud-title { position: fixed; top: 12px; left: 12px; z-index: 5; }
+  #hud-title h1 { margin: 0; font-size: 26px; letter-spacing: 2px; color: #ffd166; }
+  #hud-title .sub { font-size: 13px; letter-spacing: 1px; color: #9fe8ff; margin-top: 2px; }
+  #hud-stats { position: fixed; top: 12px; right: 12px; z-index: 5; text-align: right; min-width: 230px; }
+  #alloy-value { font-size: 42px; font-weight: bold; color: #ffd166; line-height: 1; }
+  #alloy-value::after { content: " ALLOY"; font-size: 15px; color: #9fe8ff; }
+  .stat-row { font-size: 15px; margin-top: 6px; }
+  .stat-row .low { color: #ff5a5a; font-weight: bold; }
+  #fuel-track { width: 200px; height: 12px; background: #12283a; border: 1px solid #2a4a66; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  #fuel-fill { height: 100%; width: 100%; background: #54ff9f; }
+  #fuel-fill.low { background: #ff5a5a; }
+  #tow-banner { position: fixed; top: 100px; left: 50%; transform: translateX(-50%); z-index: 6; text-align: center;
+    border: 2px solid #ffd166; background: rgba(20, 16, 4, 0.88); padding: 10px 18px; border-radius: 6px;
+    opacity: 0; transition: opacity 0.25s; max-width: 640px; white-space: nowrap; }
+  #tow-banner.show { opacity: 1; }
+  #tow-banner-main { font-size: 21px; font-weight: bold; color: #ffd166; letter-spacing: 1px; }
+  #tow-banner-factors { font-size: 15px; color: #9fe8ff; margin-top: 4px; }
+  #hud-log { position: fixed; top: 190px; right: 12px; width: 300px; z-index: 5; }
+  #hud-log h2, #hud-route h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: #7fb4d8; }
+  #log-count { color: #ffd166; }
+  #log-list, #route-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  #log-list li, #route-list li { padding: 3px 0; border-bottom: 1px solid rgba(42, 74, 102, 0.5); }
+  #log-list li .log-mark { color: #7f8ea3; display: inline-block; width: 20px; }
+  #log-list li.found .log-mark { color: #54ff9f; }
+  #log-list li.found .log-name { color: #54ff9f; }
+  #log-list li .log-origin { float: right; color: #9fb4c8; }
+  #hud-route { position: fixed; top: 400px; right: 12px; width: 300px; z-index: 5; }
+  #route-list li .route-dist { float: right; color: #9fb4c8; }
+  #route-list li.next { background: rgba(255, 209, 102, 0.14); }
+  #route-list li.next .route-name { color: #ffd166; font-weight: bold; }
+  #route-list li.done .route-name { color: #54ff9f; }
+  #hud-bottom-left { position: fixed; left: 12px; top: 190px; z-index: 5; display: flex; gap: 10px; align-items: flex-start; }
+  #minimap { width: 170px; height: 170px; border: 1px solid #2a4a66; border-radius: 6px; background: rgba(4, 12, 20, 0.78); }
+  #controls { font-size: 12px; line-height: 1.7; color: #9fb4c8; }
+  #controls b { color: #dfe9f2; }
+  #objective { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 5;
+    font-size: 15px; letter-spacing: 1px; color: #ffd166; text-align: center; max-width: 620px; }
+  #hud-feed { position: fixed; right: 12px; bottom: 12px; z-index: 5; width: 300px; text-align: right; font-size: 12px; color: #9fe8ff; line-height: 1.6; }
+  #scan-status { color: #7fe8ff; }
+  .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(2, 6, 12, 0.72); text-align: center; }
+  .overlay.hidden { display: none; }
+  .overlay h1 { font-size: 52px; color: #ffd166; letter-spacing: 4px; margin: 0; }
+  .overlay .tagline { font-size: 19px; color: #9fe8ff; margin: 12px 0 24px; letter-spacing: 1px; }
+  .overlay .rules { font-size: 15px; line-height: 1.9; color: #dfe9f2; }
+  .overlay .cta { margin-top: 28px; font-size: 18px; color: #54ff9f; letter-spacing: 2px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game" aria-label="Kitewake Salvage: fly a salvage ship, tow marked modules to the carrier net, log all six origins"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<div id="hud-title" class="panel">
+  <h1>KITEWAKE SALVAGE</h1>
+  <div class="sub">6 SITES · 1 CARRIER · 720 ALLOY · 6 ORIGINS</div>
+</div>
+
+<div id="hud-stats" class="panel">
+  <div class="label">ALLOY BANKED</div>
+  <div id="alloy-value">0</div>
+  <div class="stat-row">FUEL <span id="fuel-track"><span id="fuel-fill"></span></span> <span id="fuel-value">100%</span></div>
+  <div class="stat-row">SHIFT CLOCK <span id="time-value">05:00</span></div>
+</div>
+
+<div id="tow-banner">
+  <div id="tow-banner-main">TOW 0% TENSION</div>
+  <div id="tow-banner-factors"></div>
+</div>
+
+<div id="hud-log" class="panel">
+  <h2>DISCOVERY LOG — ORIGINS <span id="log-count">0/6</span></h2>
+  <ul id="log-list"></ul>
+</div>
+
+<div id="hud-route" class="panel">
+  <h2>SITE ROUTE — TOW → CARRIER NET</h2>
+  <ul id="route-list"></ul>
+</div>
+
+<div id="hud-bottom-left">
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="controls" class="panel">
+    <b>W/S</b> thrust &nbsp; <b>A/D</b> turn<br>
+    <b>CLICK</b> tractor lock<br>
+    <b>SPACE / RIGHT-CLICK</b> slingshot release<br>
+    <b>E</b> scan &nbsp; <b>R</b> restart
+  </div>
+</div>
+
+<div id="objective" class="panel">CLICK TO LAUNCH</div>
+
+<div id="hud-feed">
+  <div id="scan-status">SCAN READY — PRESS E</div>
+  <div id="feed"></div>
+</div>
+
+<div id="overlay-start" class="overlay">
+  <h1>KITEWAKE SALVAGE</h1>
+  <div class="tagline">6 SITES · 1 CARRIER · 720 ALLOY · 6 ORIGINS</div>
+  <div class="rules">
+    Tow the marked module from each wreck site to the carrier docking net.<br>
+    TOW TENSION PAYS: deliver hot for up to ×1.8 — log the origin, unlock the next site.<br>
+    Fuel burns on thrust and refuels at the carrier. The 5:00 shift clock never waits.
+  </div>
+  <div class="cta">— CLICK OR PRESS ENTER TO LAUNCH —</div>
+</div>
+
+<div id="overlay-end" class="overlay hidden">
+  <h1>SHIFT COMPLETE</h1>
+  <div class="tagline" id="end-stats"></div>
+  <div class="cta">— PRESS R TO FLY AGAIN —</div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
