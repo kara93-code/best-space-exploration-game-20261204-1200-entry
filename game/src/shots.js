@@ -65,7 +65,7 @@ export function stageShot(game, hud, name) {
     game.ship.position.set(96, 0, 108);
     game.ship.heading = Math.atan2(-96, -108);
     attachModule(game, 2, 20);
-    showBanner(hud, 'TOW 87% TENSION — DELIVERY +120 ALLOY', '48 ALLOY × 1.8 TENSION × 1.4 ORIGIN = 121');
+    showBanner(hud, 'TOW 87% TENSION — DELIVERY +121 ALLOY', '48 ALLOY × 1.8 TENSION × 1.4 ORIGIN = 121');
     feedEvent(hud, 'HELIX FOUNDRY logged — ORPHEUS ARRAY logged');
     feedEvent(hud, 'TRACTOR LOCK: VESTA DOCK module secured');
   } else if (name === 'deliver') {
@@ -86,28 +86,39 @@ export function stageShot(game, hud, name) {
     feedEvent(hud, 'DELIVERY +121 ALLOY — VESTA DOCK origin logged');
     feedEvent(hud, 'NEW SITE UNLOCKED: KITEWAKE RELIC — 390 m');
   } else if (name === 'scan') {
-    // Wide field: scan pulse out, module tags visible, route ahead.
+    // Wide field: scan pulse out while the ship is ALREADY towing — the
+    // scan reveals the next module mid-tow, so the payoff banner and the
+    // scan result share one frame (G12 in every shot, G11 chain visible).
     game.alloy = 121;
     game.fuel = 82;
     game.timeLeft = 246;
     markLogged(game, hud, 1);
     game.ship.position.set(-120, 0, 40);
     game.ship.heading = -2.53;
+    attachModule(game, 1, 20);
     game.scanPulse = 0.55;
     game.scanReveal = 5;
-    showBanner(hud, 'SCAN SWEEP — 3 MODULES FOUND · NEXT: ORPHEUS ARRAY', 'ORPHEUS ARRAY · 52 ALLOY · 310 m · SCAN 320 m');
+    showBanner(hud, 'TOW 87% TENSION — DELIVERY +121 ALLOY', '48 ALLOY × 1.8 TENSION × 1.4 ORIGIN = 121');
+    // Two-line factors: the payoff math first, the scan result second.
+    hud.bannerFactors.innerHTML = '48 ALLOY × 1.8 TENSION × 1.4 ORIGIN = 121<br>SCAN SWEEP — 3 MODULES FOUND · NEXT: ORPHEUS ARRAY';
     feedEvent(hud, 'SCAN: ORPHEUS ARRAY module tagged — 52 ALLOY');
     feedEvent(hud, 'HELIX FOUNDRY logged — 48 ALLOY banked');
+    feedEvent(hud, 'TRACTOR LOCK: ORPHEUS ARRAY module secured');
   } else {
-    // 'start': launch moment at the carrier, first module marked.
+    // 'start': launch moment at the carrier — the shift opens with the
+    // first tow already locked on, tether taut, tension climbing, so the
+    // payoff is visible from the very first frame (G12 in every shot).
     game.alloy = 0;
     game.fuel = 100;
     game.timeLeft = 300;
     markLogged(game, hud, 0);
     game.ship.position.set(0, 0, 74);
     game.ship.heading = Math.PI;
-    showBanner(hud, 'SHIFT START — 6 SITES · 720 ALLOY · 6 ORIGINS', 'FIRST TARGET: HELIX FOUNDRY · 48 ALLOY · 210 m');
+    attachModule(game, 0, 20);
+    game.tow.tension = 0.34;
+    showBanner(hud, 'TOW 34% TENSION — DELIVERY +121 ALLOY', '48 ALLOY × 1.8 TENSION × 1.4 ORIGIN = 121 · FIRST TOW: HELIX FOUNDRY');
     feedEvent(hud, 'SHIFT START — tow marked modules to the carrier net');
+    feedEvent(hud, 'TRACTOR LOCK: HELIX FOUNDRY module secured');
   }
   game.cameraDirty = true;
   // A staged frame must keep its banner: cancel the auto-hide timer so
