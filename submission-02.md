@@ -59,7 +59,7 @@ Semua cek lolos:
 - Faktor slingshot ×1.5 di breakdown skor — kandidat R3 (bagian terlemah berikutnya setelah G12), sesuai brief R2.
 
 ## Laporan
-- Satu baris ke Spesialis Game: receipt (diisi setelah kirim)
-- Laporan lengkap ke Koordinator Triase: receipt (diisi setelah kirim)
-- Laporan penolakan transcript ke main chat (aturan: penolakan alasan transcript dilaporkan ke Koordinator Triase DAN main chat): (diisi setelah kirim)
+- Satu baris ke Spesialis Game: receipt 6b7c8847-6438-4b2b-a15f-eb66cfc3d345
+- Laporan lengkap ke Koordinator Triase: receipt 8e8be28f-e697-4155-aa21-a73bbed3faf8
+- Laporan penolakan transcript ke main chat (aturan: penolakan alasan transcript dilaporkan ke Koordinator Triase DAN main chat): receipt 0cbc3fbd-8b7e-4d4d-84c7-348724d0d7ea
 - Chat build ini TIDAK diarsipkan — dipakai lagi untuk R3 dan R4 (pool >$49, satu room satu builder R1→final).
