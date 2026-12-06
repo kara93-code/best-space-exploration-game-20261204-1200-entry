@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>KITEWAKE SALVAGE — 6 Sites · 1 Carrier · 720 Alloy · 6 Origins</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #04070d; }
@@ -37,6 +38,18 @@
   #log-list li.found .log-name { color: #54ff9f; }
   #log-list li .log-origin { float: right; color: #9fb4c8; }
   #hud-route { position: fixed; top: 400px; right: 12px; width: 300px; z-index: 5; }
+  #hud-compass { position: fixed; right: 12px; bottom: 118px; width: 300px; z-index: 5; }
+  #hud-compass h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: #7fb4d8; }
+  #compass-row { display: flex; align-items: center; gap: 10px; }
+  #compass-arrow { font-size: 26px; color: #ffd166; line-height: 1; display: inline-block; transition: transform 0.2s; }
+  #compass-text { font-size: 13px; line-height: 1.5; }
+  #compass-text .next-name { color: #ffd166; font-weight: bold; }
+  #compass-text .next-dist { color: #9fb4c8; }
+  #hud-haze { position: fixed; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(420px 120px at 22% 100%, rgba(94, 42, 110, 0.28), rgba(94, 42, 110, 0) 70%),
+      radial-gradient(460px 130px at 78% 100%, rgba(20, 61, 94, 0.30), rgba(20, 61, 94, 0) 70%),
+      linear-gradient(to top, rgba(10, 18, 34, 0.55), rgba(10, 18, 34, 0)); }
   #route-list li .route-dist { float: right; color: #9fb4c8; }
   #route-list li.next { background: rgba(255, 209, 102, 0.14); }
   #route-list li.next .route-name { color: #ffd166; font-weight: bold; }
@@ -102,6 +115,16 @@
     <b>E</b> scan &nbsp; <b>R</b> restart
   </div>
 </div>
+
+<div id="hud-compass" class="panel">
+  <h2>NEXT SITE — COMPASS</h2>
+  <div id="compass-row">
+    <span id="compass-arrow">▲</span>
+    <div id="compass-text"><span class="next-name">HELIX FOUNDRY</span><br><span class="next-dist">210 m · 48 ALLOY</span></div>
+  </div>
+</div>
+
+<div id="hud-haze"></div>
 
 <div id="objective" class="panel">CLICK TO LAUNCH</div>
 

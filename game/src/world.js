@@ -174,6 +174,34 @@ export function buildWorld(scene) {
       color: site.tint, roughness: 0.5, metalness: 0.55, emissive: site.tint, emissiveIntensity: 0.25,
     }));
     group.add(body);
+    // Salvage detail, readable at a glance: bright panel edges, two
+    // dark hull stripes and a small beacon on top, so the module reads
+    // as a built wreck part — never as a flat placeholder slab.
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(moduleGeo),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 }),
+    );
+    group.add(edges);
+    for (const y of [-1.6, 1.6]) {
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(9.3, 0.5, 6.3),
+        new THREE.MeshStandardMaterial({ color: 0x2c3844, roughness: 0.4, metalness: 0.8 }),
+      );
+      stripe.position.y = y;
+      group.add(stripe);
+    }
+    const beaconDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff5544 }),
+    );
+    beaconDot.position.set(3.4, 3.6, 2.2);
+    group.add(beaconDot);
+    const beaconGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glow, color: 0xff6655, transparent: true, opacity: 0.55, depthWrite: false,
+    }));
+    beaconGlow.position.copy(beaconDot.position);
+    beaconGlow.scale.set(7, 7, 1);
+    group.add(beaconGlow);
     const panel = new THREE.Mesh(
       new THREE.BoxGeometry(11, 0.7, 8),
       new THREE.MeshStandardMaterial({ color: 0x2c3844, roughness: 0.4, metalness: 0.8 }),

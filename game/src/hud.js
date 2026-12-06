@@ -28,6 +28,8 @@ export function buildHud() {
     objective: el('objective'),
     feed: el('feed'),
     scanStatus: el('scan-status'),
+    compassArrow: el('compass-arrow'),
+    compassText: el('compass-text'),
     minimap: el('minimap'),
     overlayStart: el('overlay-start'),
     overlayEnd: el('overlay-end'),
@@ -106,6 +108,23 @@ export function updateHud(hud, game) {
   hud.scanStatus.textContent = game.scanCooldown > 0
     ? `SCAN RECHARGING ${game.scanCooldown.toFixed(0)}s`
     : 'SCAN READY — PRESS E';
+
+  // NEXT SITE compass: bearing + distance to the next wreck, so the
+  // bottom-right corner always says where to fly next.
+  if (nextSite) {
+    const dx = nextSite.x - game.ship.position.x;
+    const dz = nextSite.z - game.ship.position.z;
+    const dist = Math.round(Math.hypot(dx, dz));
+    // Bearing of the site relative to the ship's heading: 0 = dead ahead.
+    const targetAngle = Math.atan2(dx, dz);
+    const rel = targetAngle - game.ship.heading;
+    const deg = Math.round(((rel * 180) / Math.PI + 540) % 360 - 180);
+    hud.compassArrow.style.transform = `rotate(${deg}deg)`;
+    hud.compassText.innerHTML = `<span class="next-name">${nextSite.name}</span><br><span class="next-dist">${dist} m · ${nextSite.base} ALLOY · ${deg === 0 ? 'DEAD AHEAD' : deg > 0 ? `TURN RIGHT ${deg}°` : `TURN LEFT ${-deg}°`}</span>`;
+  } else {
+    hud.compassArrow.style.transform = 'rotate(0deg)';
+    hud.compassText.innerHTML = '<span class="next-name">ALL ORIGINS LOGGED</span><br><span class="next-dist">FLY HOME TO THE CARRIER</span>';
+  }
 
   drawMinimap(hud, game);
 }
